@@ -1,0 +1,159 @@
+class Product:
+    ID = 1
+    products = []
+    def __init__(self, name, price, quantity):
+        self.name = name
+        self.price = price
+        self.id = Product.ID
+        self.quantity = quantity
+        Product.products.append(self)
+        Product.ID += 1
+
+    def __repr__(self):
+        return f'{self.name}'
+
+    @classmethod
+    def add_product(cls, name, price, quantity, **kwargs):
+        return cls(name, price, quantity, kwargs)
+
+    @classmethod
+    def show_product(cls):
+        if Product.products:
+            for product in Product.products:
+                print(f'[{product.name:^15}]\tprice: {product.price:<12,} | quantity: {product.quantity}')
+        else:
+            print('There are no products!')
+
+
+class Food(Product):
+    def __init__(self, name, price, quantity, exp):
+        super().__init__(name, price, quantity)
+        self.exp = exp
+
+
+class Electronic(Product):
+    def __init__(self, name, price, quantity, guarantee):
+        super().__init__(name, price, quantity)
+        self.guarantee = guarantee
+
+
+class Customer:
+    ID = 1124
+    def __init__(self, name, order: Order=None) -> None:
+        self.name = name
+        self.order = order
+        self.id = Customer.ID
+        Customer.ID += 13
+
+
+class ShoppingCart:
+    price = 0
+    def __init__(self, product: Product, quantity):
+        self.products = {}
+        self.product = product
+        self.quantity = quantity
+        self.total_price = product.price * quantity
+        ShoppingCart.price += self.total_price
+        product.quantity -= quantity
+        self.products.update({product: {'Product price': f'{product.price:,}', 'Quantity': quantity}})
+
+    @property
+    def final_price(self):
+        return f'{ShoppingCart.price:,}'
+
+
+class Order:
+    ord_num = 1
+    shopping_carts = []
+    def __init__(self, cart: ShoppingCart) -> None:
+        self.ord_num = Order.ord_num
+        self.cart = cart
+        self.final_price = cart.final_price
+        Order.shopping_carts.append(self.cart.products)
+        Order.ord_num += 1
+
+    def show_cart(self):
+            print('=' * 50)
+            for carts in Order.shopping_carts:
+                for key, value in carts.items():
+                    print(f'{key}\t| Product price: {value["Product price"]} | Quantity: {value["Quantity"]}')
+                    print('-' * 40)
+            print('=' * 50)
+
+
+def manage_product(cat, name, price, quantity, exp=None, guarantee=None):
+    product = None
+    if cat == 'food':
+        product = Food.add_product(name, price, quantity, exp=exp)
+    elif cat == 'electronic':
+        product = Electronic.add_product(name, price, quantity, guarantee=guarantee)
+    return product
+
+
+def search_product(name):
+    for product in Product.products:
+        if product.name == name:
+            print(f'[{product.name}]\tprice: {product.price} | quantity: {product.quantity}')
+        else:
+            print('Not found!')
+
+def shopping(product_name, quantity):
+    my_product = None
+    for product in Product.products:
+        if quantity < product.quantity:
+            if product_name == product.name:
+                my_product = product
+        else:
+            print('There isn\'t enough products!')
+            return None
+    shopping_cart = ShoppingCart(my_product, quantity)
+    order = Order(shopping_cart)
+    if my_product:
+        print(f'{product_name} was successfully added to the shopping cart.')
+        return order
+    else:
+        print(f'{product_name} does not exist in the products.')
+        return None
+
+def customer():
+    name = input('Enter your name: ')
+    my_customer = Customer(name)
+    print(f'Dear [ {name} ] we are glad to choose our store for shopping.\n')
+    while True:
+        print('Please enter your action:\n1. See product\n2. Buy product\n3. Show cart\n4. Pay\n5. Exit')
+        ch = int(input('>>> '))
+        match ch:
+            case 1:
+                Product.show_product()
+            case 2:
+                product = input('Enter product name: ')
+                quantity = int(input('Enter quantity: '))
+                my_customer.order = shopping(product, quantity)
+            case 3:
+               try:
+                   my_customer.order.show_cart()
+               except AttributeError:
+                   print('There isn\'t any product in your shopping cart!')
+            case 5:
+                print('Thank you for your time!')
+                break
+
+
+def main():
+    print('=' * 5, 'Welcome to the store manager!', '=' * 5)
+    char = int(input('Which one:\n1. Seller\n2. Customer\n>>> '))
+    if char == 1:
+        pass
+    elif char == 2:
+        customer()
+
+
+food = Food('pizza', 500000, 25, 4)
+elec = Electronic('lamp', 500000, 25, 5)
+
+if __name__ == '__main__':
+    main()
+# p = {'pizza': {'Product price': '500,000', 'Quantity': 10}}
+# for i in p:
+#     print(i)
+
