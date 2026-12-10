@@ -117,8 +117,25 @@ def shopping(product_name, quantity):
         return None
 
 def seller():
-    print('Please enter the category: (food, electronic)')
-    cat = (input('>>> '))
+    cats = ('food', 'electronic')
+    while True:
+        print('Please enter the category or enter exit: (food, electronic)')
+        cat = input('>>> ')
+        if cat == 'exit':
+            break
+        elif not cat in cats:
+            print('Invalid category!\n')
+            continue
+        name = input('Enter product name: ')
+        price = int(input('Enter product price: '))
+        quantity = int(input('Enter quantity: '))
+        if cat == 'food':
+            exp = int(input('Enter product exp: '))
+            Food.add_product(name, price, quantity, exp=exp)
+        elif cat == 'electronic':
+            guarantee = int(input('Enter product guarantee: '))
+            Electronic.add_product(name, price, quantity, guarantee=guarantee)
+
 
 def customer():
     name = input('Enter your name: ')
@@ -131,9 +148,15 @@ def customer():
             case 1:
                 Product.show_product()
             case 2:
-                product = input('Enter product name: ')
-                quantity = int(input('Enter quantity: '))
-                my_customer.order = shopping(product, quantity)
+                if not Product.products:
+                    print('There isn\'t any product for shopping!')
+                    continue
+                try:
+                    product = input('Enter product name: ')
+                    quantity = int(input('Enter quantity: '))
+                    my_customer.order = shopping(product, quantity)
+                except Exception as e:
+                    print('Invalid input!\n')
             case 3:
                 try:
                    my_customer.order.show_cart()
@@ -159,17 +182,10 @@ def main():
     while True:
         char = int(input('Which one:\n1. Seller\n2. Customer\n>>> '))
         if char == 1:
-            pass
+            seller()
         elif char == 2:
             customer()
 
-
-food = Food('pizza', 500000, 25, 4)
-elec = Electronic('lamp', 500000, 25, 5)
-
 if __name__ == '__main__':
     main()
-# p = {'pizza': {'Product price': '500,000', 'Quantity': 10}}
-# for i in p:
-#     print(i)
 
